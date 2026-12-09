@@ -1,127 +1,298 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conversor de Tags HTML</title>
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <style>
-        #convertedText {
-            resize: vertical;
-            overflow: auto;
-            background-color: #f8f9fa; /* Background cinza claro */
-            border: 1px solid #ced4da; /* Borda mais visível */
-        }
-        .copy-btn {
-            cursor: pointer;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Conversor de Tags HTML</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      color: #24213a;
+      background: #f6f5fb;
+      --accent: #5333bd;
+      --muted: #5d576e;
+      --border: #dedbea;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+
+    main {
+      width: min(100% - 2rem, 70rem);
+      margin: clamp(2rem, 7vw, 6rem) auto 2rem;
+    }
+
+    header { margin-bottom: 2rem; }
+
+    h1 {
+      margin: 0 0 .65rem;
+      font-size: clamp(1.9rem, 5vw, 3.35rem);
+      letter-spacing: -.045em;
+      line-height: 1.1;
+    }
+
+    header p { margin: 0; color: var(--muted); line-height: 1.55; }
+    header code { color: var(--accent); }
+
+    .editors {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      background: #fff;
+      box-shadow: 0 .35rem 1rem #3022550a;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-bottom: .8rem;
+      min-height: 2.5rem;
+    }
+
+    label { font-weight: 700; }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 16rem;
+      padding: .85rem;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: .65rem;
+      background: #faf9fd;
+      color: inherit;
+      font: .9rem/1.6 ui-monospace, Consolas, monospace;
+      tab-size: 2;
+    }
+
+    textarea::placeholder { color: var(--muted); opacity: 1; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      margin-top: 1rem;
+    }
+
+    button {
+      min-height: 2.5rem;
+      padding: .5rem .85rem;
+      border: 1px solid #d6cfea;
+      border-radius: .6rem;
+      background: #fff;
+      color: #432890;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { background: #f0ebff; }
+    button:disabled { color: #655f73; background: #f3f1f7; cursor: default; }
+    .primary { color: white; background: var(--accent); border-color: var(--accent); }
+    .primary:hover:not(:disabled) { background: #432890; }
+    :focus-visible { outline: 3px solid #7554d1; outline-offset: 3px; }
+
+    #status {
+      min-height: 1.5em;
+      margin: .8rem 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    #status[data-error] { color: #a1253e; }
+
+    @media (max-width: 44rem) {
+      .editors { grid-template-columns: 1fr; }
+      textarea { min-height: 10rem; }
+    }
+  </style>
 </head>
 <body>
-    <div class="container mt-5">
-        <h1 class="text-center mb-4">Conversor de Tags HTML</h1>
-        <div class="row justify-content-center">
-            <div class="col-lg-6 col-md-8 col-sm-10">
-                <form id="convertForm">
-                    <div class="form-group">
-                        <label for="inputText">Texto de Entrada:</label>
-                        <textarea class="form-control" id="inputText" rows="5" placeholder="Digite seu texto aqui"></textarea>
-                    </div>
-                    <div class="text-center">
-                        <button type="submit" class="btn btn-primary mr-2">Converter</button>
-                        <button type="button" class="btn btn-secondary" onclick="indentXml()">Indentar XML</button>
-                    </div>
-                </form>
-            </div>
+  <main>
+    <header>
+      <h1>Conversor de Tags HTML</h1>
+      <p>Transforme <code>&amp;lt;</code> e <code>&amp;gt;</code> em tags e indente o resultado quando ele for XML.</p>
+    </header>
+
+    <form id="converter">
+      <div class="editors">
+        <div class="panel">
+          <div class="panel-header">
+            <label for="input">Entrada</label>
+          </div>
+          <textarea id="input" wrap="off" spellcheck="false" placeholder="&amp;lt;item&amp;gt;Exemplo&amp;lt;/item&amp;gt;"></textarea>
         </div>
-        <div class="row justify-content-center mt-4">
-            <div class="col-lg-6 col-md-8 col-sm-10">
-                <div class="alert alert-success d-none" role="alert" id="convertedTextAlert">
-                    <strong>Texto Convertido:</strong>
-                    <textarea class="form-control mb-2" id="convertedText" rows="5" readonly placeholder="O texto convertido aparecerá aqui"></textarea>
-                    <button class="btn btn-info copy-btn" onclick="copyToClipboard()">Copiar para Área de Transferência</button>
-                </div>
-            </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <label for="output">Resultado</label>
+            <button type="button" id="copy" disabled>Copiar</button>
+          </div>
+          <textarea id="output" wrap="off" spellcheck="false" readonly placeholder="O resultado aparece aqui"></textarea>
         </div>
-    </div>
+      </div>
 
-    <!-- Arquivo JavaScript Externo -->
-    <script>
-        document.getElementById('convertForm').addEventListener('submit', function(event) {
-            event.preventDefault();
-            convertHtmlTags();
-        });
+      <div class="actions">
+        <button type="submit" class="primary">Converter</button>
+        <button type="button" id="indent" disabled>Indentar XML</button>
+        <button type="button" id="clear">Limpar</button>
+      </div>
+      <p id="status" role="status" aria-atomic="true"></p>
+    </form>
+  </main>
 
-        function convertHtmlTags() {
-            var inputText = document.getElementById('inputText').value;
+  <script>
+    const form = document.querySelector('#converter');
+    const input = document.querySelector('#input');
+    const output = document.querySelector('#output');
+    const indentButton = document.querySelector('#indent');
+    const copyButton = document.querySelector('#copy');
+    const statusMessage = document.querySelector('#status');
+    const parser = new DOMParser();
+    const serializer = new XMLSerializer();
+    const xmlNamespace = 'http://www.w3.org/XML/1998/namespace';
+    const errorNamespace = 'http://www.mozilla.org/newlayout/xml/parsererror.xml';
+    const htmlNamespace = 'http://www.w3.org/1999/xhtml';
+    const xmlWhitespace = /^[\t\n\r ]*$/;
 
-            // Verificar se o campo de texto está vazio
-            if (inputText.trim() === "") {
-                alert("Por favor, insira um texto para converter.");
-                return;
-            }
+    function showStatus(message, error = false) {
+      statusMessage.textContent = message;
+      statusMessage.toggleAttribute('data-error', error);
+    }
 
-            var convertedText = inputText.replaceAll('&lt;', '<').replaceAll('&gt;', '>');
-            displayConvertedText(convertedText);
+    function showOutput(value) {
+      output.value = value;
+      indentButton.disabled = !value;
+      copyButton.disabled = !value;
+    }
+
+    function parseXml(source) {
+      const document = parser.parseFromString(source, 'application/xml');
+      const errors = [...document.getElementsByTagNameNS('*', 'parsererror')];
+      const failed = errors.some(node => node.namespaceURI === errorNamespace ||
+        (node.namespaceURI === htmlNamespace && node.firstElementChild?.localName === 'h3'));
+      return failed ? null : document;
+    }
+
+    function indentElement(element, depth, preserveSpace = false) {
+      const space = element.getAttributeNS(xmlNamespace, 'space');
+      if (space === 'preserve') preserveSpace = true;
+      if (space === 'default') preserveSpace = false;
+
+      const children = [...element.childNodes];
+      const hasText = children.some(child => child.nodeType === Node.CDATA_SECTION_NODE ||
+        (child.nodeType === Node.TEXT_NODE && !xmlWhitespace.test(child.data)));
+      const markup = children.filter(child => child.nodeType !== Node.TEXT_NODE);
+
+      for (const child of markup) {
+        if (child.nodeType === Node.ELEMENT_NODE) {
+          indentElement(child, depth + 1, preserveSpace);
+        }
+      }
+
+      if (preserveSpace || hasText || !markup.length) return;
+
+      const prefix = '\n' + '  '.repeat(depth + 1);
+      for (const child of children) {
+        if (child.nodeType === Node.TEXT_NODE) child.remove();
+        else child.before(prefix);
+      }
+      element.append('\n' + '  '.repeat(depth));
+    }
+
+    function formatXml(source) {
+      const document = parseXml(source);
+      if (document) {
+        // O serializador do navegador não conserva o subconjunto interno de uma DTD.
+        if (document.doctype) {
+          throw new Error('A indentação de XML com DOCTYPE não é compatível. O resultado foi mantido.');
         }
 
-        function indentXml() {
-            var convertedTextElem = document.getElementById('convertedText');
-            var convertedText = convertedTextElem.value;
+        indentElement(document.documentElement, 0);
+        const declaration = source.match(/^<\?xml[\t\r\n ][\s\S]*?\?>/)?.[0];
+        const nodes = [...document.childNodes].map(node => serializer.serializeToString(node));
+        return declaration ? [declaration, ...nodes].join('\n') : nodes.join('\n');
+      }
 
-            if (convertedText.trim() === "") {
-                alert("Por favor, converta um texto antes de tentar indentar.");
-                return;
-            }
+      // Uma raiz temporária permite indentar fragmentos com várias tags no mesmo nível.
+      const fragment = parseXml('<fragment>' + source + '</fragment>');
+      if (!fragment || !fragment.documentElement.children.length) {
+        throw new Error('Não foi possível indentar. Verifique se o conteúdo é um XML bem-formado.');
+      }
 
-            var indentedXml = formatXml(convertedText);
-            displayConvertedText(indentedXml);
+      const children = [...fragment.documentElement.childNodes];
+      const hasText = children.some(child => child.nodeType === Node.CDATA_SECTION_NODE ||
+        (child.nodeType === Node.TEXT_NODE && !xmlWhitespace.test(child.data)));
+
+      for (const element of fragment.documentElement.children) indentElement(element, 0);
+      const nodes = hasText ? children : children.filter(child => child.nodeType !== Node.TEXT_NODE);
+      return nodes.map(node => serializer.serializeToString(node)).join(hasText ? '' : '\n');
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!input.value.trim()) {
+        showOutput('');
+        showStatus('Cole ou digite um texto para converter.', true);
+        input.focus();
+        return;
+      }
+
+      showOutput(input.value.replaceAll('&lt;', '<').replaceAll('&gt;', '>'));
+      showStatus('Texto convertido.');
+    });
+
+    indentButton.addEventListener('click', () => {
+      try {
+        showOutput(formatXml(output.value));
+        showStatus('XML indentado com dois espaços por nível.');
+      } catch (error) {
+        showStatus(error.message, true);
+      }
+    });
+
+    copyButton.addEventListener('click', async () => {
+      const value = output.value;
+      try {
+        await navigator.clipboard.writeText(value);
+        if (output.value === value) showStatus('Resultado copiado.');
+      } catch {
+        if (output.value !== value) return;
+        output.focus();
+        output.select();
+
+        try {
+          if (document.execCommand('copy')) {
+            showStatus('Resultado copiado.');
+            return;
+          }
+        } catch {
+          // Alguns navegadores bloqueiam as duas APIs de cópia em arquivos locais.
         }
 
-        function displayConvertedText(text) {
-            var convertedTextElem = document.getElementById('convertedText');
-            convertedTextElem.value = text;
+        const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘+C' : 'Ctrl+C';
+        showStatus('Resultado selecionado. Use ' + shortcut + ' para copiar.');
+      }
+    });
 
-            var numLines = text.split(/\r\n|\r|\n/).length;
-            convertedTextElem.rows = numLines;
-
-            document.getElementById('convertedTextAlert').classList.remove('d-none');
-        }
-
-        function copyToClipboard() {
-            var convertedTextElem = document.getElementById('convertedText');
-            convertedTextElem.select();
-            document.execCommand('copy');
-            alert("Texto copiado para a área de transferência!");
-        }
-
-        // Função para formatar/indentar XML
-        function formatXml(xml) {
-            var formatted = '';
-            var reg = /(>)(<)(\/*)/g;
-            xml = xml.replace(reg, '$1\r\n$2$3');
-            var pad = 0;
-            xml.split('\r\n').forEach(function(node, index) {
-                var indent = 0;
-                if (node.match(/.+<\/\w[^>]*>$/)) {
-                    indent = 0;
-                } else if (node.match(/^<\/\w/)) {
-                    if (pad !== 0) {
-                        pad -= 1;
-                    }
-                } else if (node.match(/^<\w[^>]*[^\/]>.*$/)) {
-                    indent = 1;
-                } else {
-                    indent = 0;
-                }
-
-                var padding = new Array(pad + 1).join('  ');
-                formatted += padding + node + '\r\n';
-                pad += indent;
-            });
-
-            return formatted;
-        }
-    </script>
+    document.querySelector('#clear').addEventListener('click', () => {
+      form.reset();
+      showOutput('');
+      showStatus('Campos limpos.');
+      input.focus();
+    });
+  </script>
 </body>
 </html>
